@@ -189,7 +189,7 @@ def render_story_for_website(p: Path) -> tuple[str, str | None, str | None]:
             "hr",
             lambda *args, **kwargs: (
                 "<!-- wp:separator -->\n"
-                '<hr class="wp-block-separator has-alpha-channel=opacity scene-break">\n'
+                '<hr class="wp-block-separator has-alpha-channel-opacity scene-break">\n'
                 "<!-- /wp:separator -->\n\n"
             ),
         )

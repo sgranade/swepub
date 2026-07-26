@@ -71,7 +71,6 @@ def find_possible_piece_paths(root: Path) -> list[Path]:
     :param root: Path that contains all of the story and poem files.
     :return: List of paths to possible pieces.
     """
-    paths = root.glob("*.md")
     # Get rid of author files
     return [fp for fp in root.glob("*.md") if not fp.stem.endswith("-author")]
 

@@ -1,6 +1,6 @@
 import tomllib
 from contextlib import suppress
-from datetime import date, datetime, timedelta, UTC
+from datetime import UTC, date, datetime, timedelta
 from enum import StrEnum, auto
 from pathlib import Path
 from urllib.parse import urljoin
@@ -388,7 +388,7 @@ def get_existing_wp_object(
             click.echo(
                 "\n".join(
                     [
-                        f"{ndx+1}: {obj['title']['rendered']} (id {obj['id']})"
+                        f"{ndx + 1}: {obj['title']['rendered']} (id {obj['id']})"
                         for ndx, obj in enumerate(json)
                     ]
                 )
@@ -635,7 +635,7 @@ def create_piece(
     :param issue_id: WordPress ID of the issue the piece belongs to.
     :return: WordPress ID for the piece.
     """
-    console.subsubheading(f"Creating piece object")
+    console.subsubheading("Creating piece object")
     slug = title_to_slug(title)
     piece_id = get_existing_wp_object("piece", "piece", slug=slug)
     if not piece_id:
@@ -728,7 +728,7 @@ def post_issue(content_path: Path | None, release_month: datetime | None) -> Non
         console.subheading(f'\nCreating piece "{title}"')
         post_date = release_date + timedelta(days=post_day)
         author_id = create_author(author_name, bio_path, avatar_path)
-        piece_id = create_piece(piece_path, post_date, title, author_id, issue_id)
+        create_piece(piece_path, post_date, title, author_id, issue_id)
 
 
 if __name__ == "__main__":

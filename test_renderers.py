@@ -169,6 +169,7 @@ class TestRenderPoemForEPUB:
             + '<div class="poem cj">center justified</div>\n'
         )
 
+
 class TestRenderStoryForWebsite:
     def test_wraps_paragraphs_with_gutenberg_block_tags(self):
         text = "Para 1\n\nPara 2"
@@ -208,7 +209,7 @@ class TestRenderStoryForWebsite:
 
         assert result == (
             "<!-- wp:separator -->\n"
-            '<hr class="wp-block-separator has-alpha-channel=opacity scene-break">\n'
+            '<hr class="wp-block-separator has-alpha-channel-opacity scene-break">\n'
             "<!-- /wp:separator -->\n\n"
         )
 
@@ -219,9 +220,7 @@ class TestRenderStoryForWebsite:
         result, _, _ = uut.render_story_for_website(mock_path)
 
         assert result == (
-            "<!-- wp:paragraph -->\n"
-            "<p>A paragraph</p>\n"
-            "<!-- /wp:paragraph -->\n\n"
+            "<!-- wp:paragraph -->\n<p>A paragraph</p>\n<!-- /wp:paragraph -->\n\n"
         )
 
     def test_returns_copyright_year_if_available(self):
@@ -241,6 +240,7 @@ class TestRenderStoryForWebsite:
 
         assert result == ""
         assert pub == "<em>Yep That's My Baby</em> magazine"
+
 
 class TestRenderPoemForWebsite:
     def test_translates_special_characters_to_unicode_but_only_in_the_poem_itself(self):
@@ -295,6 +295,7 @@ class TestRenderPoemForWebsite:
             "\\u003c\\u003ecenter justified\\u003cbr\\u003e"
             '"} /-->'
         )
+
 
 class TestRenderAuthorBioForWebsite:
     def test_bio_strips_para_tags(self):
