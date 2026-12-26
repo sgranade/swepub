@@ -1,4 +1,3 @@
-import datetime
 from pathlib import Path
 
 import weasyprint
@@ -133,15 +132,15 @@ def create_piece_section(
     return f'<section id="piece-{n}">\n' + content + "</section>\n"
 
 
-def write_pdf(info: IssueInfo, output_path: Path) -> None:
+def write_pdf(info: IssueInfo, output_path: Path, copyright_year: int) -> None:
     """Assemble a complete HTML document from the issue info and render it to PDF.
 
     :param info: Information about the issue.
     :param output_path: Path where the output PDF will be written.
+    :param copyright_year: Copyright year for the PDF (i.e. when it'll be released).
     """
     root_path = Path(__file__).parent
     content_path = root_path / "content"
-    current_year = datetime.datetime.now().year
 
     parts: list[str] = [create_head()]
 
@@ -172,7 +171,7 @@ def write_pdf(info: IssueInfo, output_path: Path) -> None:
                 piece_path,
                 piece_type,
                 author,
-                current_year,
+                copyright_year,
                 avatar_rel,
                 bio_path,
             )

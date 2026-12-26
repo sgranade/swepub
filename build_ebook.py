@@ -3,6 +3,7 @@ import re
 from collections.abc import MutableSequence, Sequence
 from pathlib import Path
 
+import click
 from ebooklib import epub
 
 from ebook_info import (
@@ -30,6 +31,7 @@ def _avatar_path_to_author_img_src(path: Path) -> str:
 def create_content(
     info: IssueInfo,
     ebook_chs: MutableSequence[epub.EpubItem],
+    copyright_year: int,
 ) -> None:
     """Create ebook content.
 
@@ -37,8 +39,8 @@ def create_content(
 
     :param info: Information about the issue.
     :param ebook_chs: List of previously-added items.
+    :param copyright_year: Copyright year for the ebook (i.e. when it'll be released).
     """
-    current_year = datetime.datetime.now().year
     for piece_path, _, title, bio_path, author, avatar_path in info.piece_info():
         piece_type = (
             PieceType.Poem
@@ -50,7 +52,7 @@ def create_content(
             )
         )
 
-        content = create_piece_content(piece_path, piece_type, author, current_year)
+        content = create_piece_content(piece_path, piece_type, author, copyright_year)
 
         add_piece(
             title,
@@ -82,10 +84,26 @@ def add_images(
         )
 
 
-def build_ebook():
+@click.command()
+@click.option(
+    "--content-path",
+    help="Path to the content files",
+    type=click.Path(file_okay=False, path_type=Path),
+)
+@click.option(
+    "--copyright-year",
+    help="Year in which the issue will be marked as copyrighted, in the format YYYY",
+    type=click.DateTime(["%Y"]),
+)
+def build_ebook(content_path: Path | None, copyright_year: datetime.datetime | None):
     """Build Small Wonders issue ebook."""
     root_path = Path(__file__).parent
-    content_path = root_path / "content"
+    if not content_path:
+        content_path = root_path / "content"
+    if copyright_year:
+        copyright_year = copyright_year.year
+    else:
+        copyright_year = datetime.datetime.now(datetime.UTC).year
 
     front_matter = ["0a-about.md", "0b-cover-artist.md", "0c-keyhole.md"]
     front_matter_titles = [
@@ -123,7 +141,7 @@ def build_ebook():
     ebook_chs.append(nav)
 
     create_front_matter(front_matter_paths, front_matter_titles, ebook_chs)
-    create_content(info, ebook_chs)
+    create_content(info, ebook_chs, copyright_year)
 
     # Add CSS to each ebook chapter and add the chapter to the book
     for ch in ebook_chs:
@@ -138,7 +156,9 @@ def build_ebook():
     book.toc = list(full_contents)
 
     write_epub(f"Small Wonders Magazine Issue {info.issue_num}.epub", book)
-    write_pdf(info, Path(f"Small Wonders Magazine Issue {info.issue_num}.pdf"))
+    write_pdf(
+        info, Path(f"Small Wonders Magazine Issue {info.issue_num}.pdf"), copyright_year
+    )
 
 
 if __name__ == "__main__":
