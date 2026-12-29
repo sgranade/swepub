@@ -84,7 +84,7 @@ def get_title_and_author(piece_path: Path) -> tuple[str | None, str | None, list
         if cur_token.markup == "#" and title is None:
             title = next_token.content
         elif cur_token.markup == "##" and author is None:
-            author = re.sub(r"[Bb]y +", "", next_token.content)
+            author = re.sub(r"^[Bb]y +", "", next_token.content)
         if title is not None and author is not None:
             break
     file_errs = []
@@ -109,31 +109,16 @@ def get_titles_and_authors(
     :raises RuntimeError: If any files lack a title or an author.
     :return: A tuple containing the list of titles and the list of authors.
     """
-    global _md
-
     titles = []
     authors = []
     errs = []
     for fp in piece_paths:
-        content = _md.parse(fp.read_text(encoding="utf-8"))
-        title = None
-        author = None
-        for cur_token, next_token in pairwise(content):
-            if cur_token.markup == "#" and title is None:
-                title = next_token.content
-            elif cur_token.markup == "##" and author is None:
-                author = re.sub(r"[Bb]y +", "", next_token.content)
-            if title is not None and author is not None:
-                break
-        file_errs = []
-        if title is None:
-            file_errs.append("No title found. Are you missing a # Markdown heading?")
-        if author is None:
-            file_errs.append("No author found. Are you missing a ## Markdown heading?")
+        title, author, file_errs = get_title_and_author(fp)
         if file_errs:
             err_desc = " ".join(file_errs)
             errs.append(f"{fp}: {err_desc}")
         else:
+            assert title is not None and author is not None
             titles.append(title)
             authors.append(author)
 
