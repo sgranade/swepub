@@ -88,6 +88,22 @@ class TestGetTitleAndAuthor:
 
         assert result == "Mx. Author"
 
+    @pytest.mark.parametrize(
+        ("heading", "expected"),
+        [
+            ("by Ruby Lin", "Ruby Lin"),
+            ("By  Abby Ray and Toby West", "Abby Ray and Toby West"),
+            ("Shelby Park", "Shelby Park"),
+            ("Lin By Zhang", "Lin By Zhang"),
+        ],
+    )
+    def test_preserves_by_inside_author_names(self, heading, expected, tmp_path):
+        piece = tmp_path / "story.md"
+        piece.write_text(f"# Title\n\n## {heading}\n", encoding="utf-8")
+
+        assert uut.get_title_and_author(piece) == ("Title", expected, [])
+        assert uut.get_titles_and_authors([piece]) == (["Title"], [expected])
+
     def test_returns_error_on_missing_title(self):
         contents = "## Title"
         p = Mock(name="piece_path")
@@ -108,6 +124,18 @@ class TestGetTitleAndAuthor:
 
 
 class TestGetTitlesAndAuthors:
+    def test_reports_missing_headings_across_pieces(self, tmp_path):
+        first = tmp_path / "first.md"
+        second = tmp_path / "second.md"
+        first.write_text("# Title", encoding="utf-8")
+        second.write_text("## by Ruby Lin", encoding="utf-8")
+
+        with pytest.raises(RuntimeError) as error:
+            uut.get_titles_and_authors([first, second])
+
+        assert f"{first}: No author found." in str(error.value)
+        assert f"{second}: No title found." in str(error.value)
+
     def test_finds_title_from_first_heading_one(self):
         contents = "\n".join(["## Mx. Author", "# Title", "# Not a title"])
         p = Mock(name="piece_path")
